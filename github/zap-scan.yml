@@ -1,0 +1,26 @@
+name: Automated Security Scan
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Build Docker container
+      run: docker build -t test-app .
+
+    - name: Run Docker container
+      run: docker run -d -p 8080:80 test-app
+
+    - name: Run OWASP ZAP scan
+      run: |
+        pip install python-owasp-zap-v2.4
+        python zap_scan.py
+
+    - name: Run ML classifier
+      run: python ml_model.py
